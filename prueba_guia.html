@@ -1063,7 +1063,7 @@ function postRelay(FR,path,opt){var l=[FR].concat((opt.alt||ALT).filter(function
 function pantallaVieja(t,m){FIN.mostrar(m&&typeof m==="object"?m:{vieja:1,txt:t})}   // pantalla final «CERRAR» (ver #fin-sesion-js)
 function canal(CH,CI,FR,d){return FIN.envuelve(canal0(CH,CI,FR,d))}
 function canal0(CH,CI,FR,d){
-  var id=d._pid||(Math.random().toString(36).slice(2,10)+Date.now().toString(36)),t0=Math.floor(Date.now()/1000)-3;d._pid=id;if(!d.t_cli)d.t_cli=Date.now();if(!d.ab){try{d.ab=+(window.Telegram.WebApp.initDataUnsafe.auth_date)||0}catch(x){}}   // 🔄 cuándo se abrió esta pantalla (la PC avisa si quedó vieja)
+  var id=d._pid||(Math.random().toString(36).slice(2,10)+Date.now().toString(36)),t0=Math.floor(Date.now()/1000)-3;d._pid=id;if(!d.t_cli)d.t_cli=Date.now();if(!d.ab){try{d.ab=+(window.Telegram.WebApp.initDataUnsafe.auth_date)||0}catch(x){}}if(!d.lt){try{if(E&&E.t)d.lt=+E.t}catch(x){}}   // 🔄 cuándo se abrió esta pantalla (la PC avisa si quedó vieja)
      // reintento = mismo número: la PC no lo duplica
   return postRelay(FR,CH.c,{body:JSON.stringify({chat:CI,k:CH.k,id:id,d:d})})
    .then(function(x){FR=x.rel;
