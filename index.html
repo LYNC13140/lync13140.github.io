@@ -505,7 +505,7 @@ var S0=(location.search.match(/[?&]s=([^&]+)/)||[])[1], BOT=!!S0, RELAY=false;  
 function leerS(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   var d=JSON.parse(new TextDecoder().decode(u));
   RELAY=!!d.ft;
-  ALT=d.frs||[];return {ini:d.ini||d.ji||0,ve:d.ve||0,ff:d.ff||'',ffs:d.ffs||[],ch:d.ch,ci:d.ci,ft:d.ft,fr:d.fr||'https://ntfy.sh',frs:d.frs||[],nombre:d.nm,demo:!!d.dm&&!d.re,real:!!d.re,codigo:d.c,escuela:d.e,que:d.q,n:d.k,capacitacion:!!d.cap,fs:!!d.fs,casa:!!d.casa,co:d.co,lim:d.lim,cpe:d.cpe||null,t:d.t,
+  ALT=d.frs||[];return {ini:d.ini||d.ji||0,ve:d.ve||0,ff:d.ff||'',ffs:d.ffs||[],ch:d.ch,ci:d.ci,ft:d.ft,fr:d.fr||'https://ntfy.sh',frs:d.frs||[],nombre:d.nm,demo:!!d.dm&&!d.re,real:!!d.re,codigo:d.c,escuela:d.e,que:d.q,n:d.k,capacitacion:!!d.cap,fs:!!d.fs,casa:!!d.casa,co:d.co,co2:d.c2,ct:d.ct,lim:d.lim,cpe:d.cpe||null,t:d.t,
     pruebas:(d.p||[]).map(function(x){return {n:x[0],hora:x[1],pedida:!!x[2],estado:x[3]==='b'?'bien':x[3]==='m'?'mal':''}}),
     llegada:d.l?{hora:d.l[0],llego:!!d.l[1],abierta:!!d.l[2]}:null,viaje:{activo:d.q==='viaje'},supervisores:[],quien:d.qn||d.nm||''}}
 function metros(a,b,c,d){var R=6371000,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
@@ -653,8 +653,10 @@ function ubicLocal(d){   // 📍 ¿está en el punto? (cuenta en el teléfono, c
     if(E.capacitacion&&E.casa)return ({ok:true,distancia_m:E.co?Math.round(metros(E.co[0],E.co[1],d.lat,d.lon)):null,lugar:'casa'});
     if(E.capacitacion&&E.cpe){var mc=Math.round(metros(E.cpe[0],E.cpe[1],d.lat,d.lon));if(mc-hol<=(E.cpe[2]||300))return ({ok:true,distancia_m:mc,lugar:'cpe'})}
     if(!E.co)return ({ok:true,distancia_m:null});
-    var m=Math.round(metros(E.co[0],E.co[1],d.lat,d.lon)),ok=m-hol<=E.lim;
-    return ({ok:ok,distancia_m:m,demo:!ok&&E.demo,error:ok?'':(E.capacitacion?'Está a '+km(m)+' de su recinto. En PRUEBAS debe estar en el CPE o en su recinto.':'Está a '+km(m)+' de su recinto. Debe estar a '+E.lim+' m o menos.')})}
+    var m=Math.round(metros(E.co[0],E.co[1],d.lat,d.lon)),ref='';
+    if(E.co2){var m2=Math.round(metros(E.co2[0],E.co2[1],d.lat,d.lon));ref='nuevo';if(m2<m){m=m2;ref='original'}}   // 🛟 contingencia: vale el lugar nuevo O la escuela original
+    var ok=m-hol<=E.lim;
+    return ({ok:ok,distancia_m:m,ref:ref,demo:!ok&&E.demo,error:ok?'':(E.capacitacion?'Está a '+km(m)+' de su recinto. En PRUEBAS debe estar en el CPE o en su recinto.':'Está a '+km(m)+' de su recinto. Debe estar a '+E.lim+' m o menos.')})}
 function accion(d){
   if(F&&F.fsim&&F.fsim.length&&!d.fsim&&d.accion!=='ubic')d.fsim=F.fsim.slice();   // 🧪 pruebas: fotos simuladas (no viajan)
   if(!BOT)return api('/tg/app/accion',d);
@@ -708,7 +710,7 @@ function bienvenida(sig,otraVez){if(window.SIN_BIENVENIDA)return sig();var hoy=n
     h1:sal.replace('¡','')+(nom1?', '+esc(nom1):''),
     p:'Sistema de Monitoreo CNE · Guayas',
     extra:'<div class="bv-card"><div class="bv-fila"><span class="bv-ico">📅</span><b>'+fecha+'</b></div>'
-      +'<div class="bv-fila"><span class="bv-ico">📍</span><div><small>Recinto asignado</small><b>'+esc(E.escuela||'su recinto')+'</b></div></div></div>'
+      +'<div class="bv-fila"><span class="bv-ico">📍</span><div><small>Recinto asignado</small><b>'+esc(E.escuela||'su recinto')+'</b></div></div>'+(E.co2&&E.ct?'<div class="bv-fila"><span class="bv-ico">🛟</span><div><small>Contingencia</small><b>Su recinto tiene contingencia en '+esc(E.ct)+'. Puede marcar llegada allí o en su escuela.</b></div></div>':'')+'</div>'
       +'<div class="bv-card"><div class="bv-tit">Actividades de hoy</div>'
       +'<div class="bv-act"><i>1</i>Registrar llegada al recinto</div><div class="bv-act"><i>2</i>Recibir el kit y armar los equipos</div>'
       +'<div class="bv-act"><i>3</i>Esperar la indicación para realizar la prueba de conexión</div></div>'
@@ -914,12 +916,12 @@ function trClave(){return 'mon_viaje_'+(E&&E.codigo)}
 function trCargar(){try{var x=JSON.parse(localStorage.getItem(trClave())||'null');if(x&&x.dia===hoyS())return x}catch(e){}return null}
 function trGuardar(){try{if(TR)localStorage.setItem(trClave(),JSON.stringify(TR))}catch(e){}}
 function trBorrar(){try{localStorage.removeItem(trClave())}catch(e){}}
-function destC(){if(TR&&TR.dest==='cpe'&&E.cpe)return E.cpe?[E.cpe[0],E.cpe[1],E.cpe[2]||300]:null;return E.co?[E.co[0],E.co[1],E.lim||300]:null}
+function destC(u){if(TR&&TR.dest==='cpe'&&E.cpe)return E.cpe?[E.cpe[0],E.cpe[1],E.cpe[2]||300]:null;if(!E.co)return null;var p=u||ULT;if(E.co2&&p&&metros(E.co2[0],E.co2[1],p.lat,p.lon)<metros(E.co[0],E.co[1],p.lat,p.lon))return [E.co2[0],E.co2[1],E.lim||300];return [E.co[0],E.co[1],E.lim||300]}
 function destNom(){return TR&&TR.dest==='cpe'?'el CPE':'su recinto'}
 function horaDe(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())}
 function minutos(){return TR?Math.round((Date.now()-TR.ini)/60000):0}
 function explicar(u,d){   // por qué no lo deja: compara con cómo va el viaje
-  var l=[],c=destC();if(d==null&&c)d=metros(c[0],c[1],u.lat,u.lon);
+  var l=[],c=destC(u);if(d==null&&c)d=metros(c[0],c[1],u.lat,u.lon);
   if(u&&u.acc>100)l.push('📶 Su GPS está <b>débil</b> (±'+Math.round(u.acc)+' m): salga a un lugar abierto, espere 1 minuto y pruebe otra vez.');
   if(TR&&TR.pts&&TR.pts.length){var p0=TR.pts[0],mov=metros(p0[1],p0[2],u.lat,u.lon),m=minutos();
     if(m>=5&&mov<200)l.push('🤔 <b>No se ha movido'+(mov<15?' ni un metro':'')+'</b> desde que inició el viaje a las '+horaDe(TR.ini)+' (hace '+m+' min; sigue a '+Math.round(mov)+' m de donde salió).');
@@ -942,7 +944,7 @@ function puntoViaje(primero){seguirGPS();(primero?ubicacion():ubicacion(false)).
     if(!ult||metros(ult[1],ult[2],u.lat,u.lon)>=40||now/1000-ult[0]>=120){
       if(ult&&u.acc<150)TR.km=(TR.km||0)+metros(ult[1],ult[2],u.lat,u.lon)/1000;
       p.push([Math.round(now/1000),+u.lat.toFixed(6),+u.lon.toFixed(6)]);if(p.length>150)p.splice(1,1)}
-    var c=destC(),d=c?metros(c[0],c[1],u.lat,u.lon):null,m=minutos(),msg,mal=false;
+    var c=destC(u),d=c?metros(c[0],c[1],u.lat,u.lon):null,m=minutos(),msg,mal=false;
     if(!TR.anc||metros(TR.anc[1],TR.anc[2],u.lat,u.lon)>Math.max(40,Math.min(u.acc||0,100)))TR.anc=[now,u.lat,u.lon];
     var quieto=Math.round((now-TR.anc[0])/60000),mov=Math.round(metros(TR.anc[1],TR.anc[2],u.lat,u.lon));
     if(u.acc>150){msg='📶 Su GPS está <b>débil</b> (±'+Math.round(u.acc)+' m). Salga a un lugar abierto.';mal=true}
@@ -962,7 +964,7 @@ function pantallaViaje(d,msg,mal){
     ,aviso:msg,avisoMal:mal,ops:[['🏁 YA LLEGUÉ','g',yaLlegue],['⚠️ PROBLEMA EN EL CAMINO','a',camino],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(TR&&TR.u)}],['📞 MI SUPERVISOR','n',supervisor,1]]})}
 function yaLlegue(fresca){pararViaje();cargando('Revisando dónde está…');
   var c0=destC(),rapido=!fresca&&ULT&&c0&&Date.now()-ULT.ts<45000&&metros(c0[0],c0[1],ULT.lat,ULT.lon)-Math.min(ULT.acc||0,50)<=c0[2];
-  ubicacion(rapido?false:true).then(function(u){var c=destC(),d=c?metros(c[0],c[1],u.lat,u.lon):null;
+  ubicacion(rapido?false:true).then(function(u){var c=destC(u),d=c?metros(c[0],c[1],u.lat,u.lon):null;
     if(d==null||d-Math.min(u.acc||0,50)<=c[2]){TR.llego=1;trGuardar();return llegada(u)}
     vibra('mal');pantalla({titulo:'En camino',e:'📍⛔',h1:'Todavía NO llega',aviso:explicar(u,d),avisoMal:true,
       ops:[['🚗 SEGUIR EL VIAJE','g',function(){viajeBot()}],['🔄 PROBAR OTRA VEZ','b',function(){yaLlegue(true)}],['⛔ NO PUEDO LLEGAR','r',function(){noLlego(u)}]]
