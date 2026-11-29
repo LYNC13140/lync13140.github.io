@@ -524,6 +524,7 @@ function postRelay(FR,path,opt){var l=[FR].concat((opt.alt||ALT).filter(function
     function sig(st){i++;if(i<l.length)return prueba();var x=new Error(lleno?'lleno':st?'envío':'Sin señal');x.envio=!lleno;x.lleno=lleno;mal(x)}})()})}
 function canal(CH,CI,FR,d){return FIN.envuelve(canal0(CH,CI,FR,d))}
 function canal0(CH,CI,FR,d){ALT=(typeof D!=='undefined'&&D&&D.frs)||ALT;
+  try{if(d&&typeof D!=='undefined'&&D&&D.ts&&!d.lt)d.lt=D.ts}catch(e){}
   var id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),t0=Math.floor(Date.now()/1000)-3;
   return postRelay(FR,CH.c,{body:JSON.stringify({chat:CI,k:CH.k,id:id,d:d})}).then(function(x){FR=x.rel;
     return new Promise(function(ok,mal){var n=0,sinLat=0;(function mira(){n++;
