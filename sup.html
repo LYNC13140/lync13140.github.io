@@ -500,7 +500,7 @@ function vibra(t){try{if(t==='ok')tg.HapticFeedback.notificationOccurred('succes
 if(tg){try{tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#0a1430');if(tg.setBackgroundColor)tg.setBackgroundColor('#050a17')}catch(e){}}
 
 function pantalla(o){window.scrollTo(0,0);
-  var h=(D&&D.dv?'<div style="background:#e39a19;color:#fff;text-align:center;font-weight:800;padding:6px">🧪 VIENDO COMO '+esc(D.dv).toUpperCase()+'</div>':'')+'<div class="top">'+(o.atras?'<button class="atras" id="bAtras">↩</button>':'')+'<div><b>'+(o.tit||'Supervisor · '+esc(D.g))+'</b><small>'+(o.sub||('Hola, '+esc(D.nm)+' · datos de las '+esc(D.h)+edad()))+'</small></div></div>';
+  var h=(D&&D.dv?'<div style="background:#e39a19;color:#fff;text-align:center;font-weight:800;padding:6px">🧪 VIENDO COMO '+esc(D.dv).toUpperCase()+'</div>':'')+'<div class="top">'+(o.atras?'<button class="atras" id="bAtras">↩</button>':'')+'<div><b>'+(o.tit||(D.nc?esc(D.nc)+' · '+esc((D.cg||'supervisor').toUpperCase()):'Supervisor · '+esc(D.g)))+'</b><small>'+(o.sub||((D.nc?esc(D.g)+' · ':'Hola, '+esc(D.nm)+' · ')+'datos de las '+esc(D.h)+edad()))+'</small></div></div>';
   if(o.e||o.h1)h+='<div class="q">'+(o.e?'<div class="e">'+o.e+'</div>':'')+(o.h1?'<h1>'+o.h1+'</h1>':'')+(o.p?'<p>'+o.p+'</p>':'')+'</div>';
   h+=o.html||'';
   if(o.ops){h+='<div class="ops">';o.ops.forEach(function(b,i){h+='<button class="op '+(b[1]||'b')+(b[3]?' chico':'')+'" data-i="'+i+'">'+b[0]+(b[4]?'<span class="badge">'+b[4]+'</span>':'')+'</button>'});h+='</div>'}
