@@ -570,14 +570,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function cargarZ(z,cb){var t=z.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   if(!window.DecompressionStream)return cb(null,'Actualice Telegram o el teléfono para abrir el mapa.');
   new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).text().then(function(s){cb(JSON.parse(s))}).catch(function(){cb(null)})}
-var T={co:['🚨','Contingencias','#e11d48'],sl:['⚡','Sin luz (posible corte)','#ef4444'],in:['🌊','Inundadas','#3b82f6'],ri:['🌧️','Riesgo de lluvia','#f59e0b'],vo:['✅','Volvió la luz (24 h)','#22c55e'],ce:['🔒','Cerradas / sin ingreso','#94a3b8']};
+var T={co:['🚨','Contingencias confirmadas','#e11d48'],cp:['⚠️','Posibles contingencias (alerta por lluvia)','#fb923c'],sl:['⚡','Sin luz (posible corte)','#ef4444'],in:['🌊','Inundadas','#3b82f6'],ri:['🌧️','Riesgo de lluvia','#f59e0b'],vo:['✅','Volvió la luz (24 h)','#22c55e'],ce:['🔒','Cerradas / sin ingreso','#94a3b8']};
 function inicio(){var K=D.k||{},h='';
   if(document.referrer.indexOf('sup.html')>=0)h+='<div style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.5);font-weight:700">🧪 VIENDO COMO ELEC · así le sale a ELEC</div>';
   h+='<div class="top"><h1>💡 Luz, clima e incidencias · Guayas</h1><div class="mu">Datos de las '+esc(D.h)+(VIVO?'<span class="vivo">● EN VIVO '+esc(VIVO)+'</span>':'')+' · toque un cuadro para ver solo eso en el mapa · toque una escuela para ver quién está y sus teléfonos</div></div>';
   h+='<div class="k '+(K.ia?'bad':'ok')+'" data-f="inc" style="margin-top:12px;min-height:0"><small>🚨 Incidencias abiertas (reportadas en el sitio)</small><i>🚨</i><b>'+(K.ia||0)+'</b></div>';
   h+='<button class="bt a" id="inf" style="min-height:46px;font-size:15px">📤 ENVIAR INFORME (WhatsApp, correo, Telegram…)</button>';
   h+='<div class="k '+(FIL==='se'?'on ':'')+(K.se?'bad':'ok')+'" data-f="se" style="margin-top:10px;min-height:0"><small>🪖 Seguridad: sin militares / policía o problema con ellos</small><i>👮</i><b>'+(K.se||0)+'</b></div>';
-  h+='<div class="grid3">'+['co','sl','in','ri','vo','ce'].map(function(k){var v=K[k]||0;return '<div class="k '+(FIL===k?'on ':'')+(v?(k==='vo'?'ok':k==='ri'||k==='ce'?'warn':'bad'):'')+'" data-f="'+k+'"><small>'+T[k][1]+'</small><i>'+T[k][0]+'</i><b>'+v+'</b></div>'}).join('')+'</div>';
+  h+='<div class="grid3">'+['co','cp','sl','in','ri','vo','ce'].map(function(k){var v=K[k]||0;return '<div class="k '+(FIL===k?'on ':'')+(v?(k==='vo'?'ok':k==='ri'||k==='ce'||k==='cp'?'warn':'bad'):'')+'" data-f="'+k+'"><small>'+T[k][1]+'</small><i>'+T[k][0]+'</i><b>'+v+'</b></div>'}).join('')+'</div>';
   h+='<div id="mapa"></div><div class="ley">'+Object.keys(T).map(function(k){return '<span><span class="pt" style="background:'+T[k][2]+'"></span>'+T[k][1]+'</span>'}).join('')+'<span><span class="pt titila" style="background:#ff3b5c"></span>incidencia abierta</span><span>🛰️ nubes: rojo/negro = tormenta · amarillo/verde = lluvia · gris = sin lluvia</span>'+(FIL?' · <a href="#" id="todo" style="color:#8fd8ff">ver todo</a>':'')+'</div>';
   h+='<button class="bt v" id="hvo" style="min-height:44px;font-size:15px">✅ VOLVIÓ LA LUZ · ver historial ('+(K.vo||0)+')</button>';
   h+='<div class="tabs">'+[['inc','🚨 Incidencias'],['sl','⚡ Sin luz (posible corte)'],['in','🌊 Inundadas'],['sec','🗺️ Sectores']].map(function(t){return '<button data-t="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="lis"></div>';
@@ -678,7 +678,7 @@ function lineaVolvio(x){return (x[9]?'se cortó '+x[9]:'')+(x[10]?' · reportó 
 function informeTxt(){var K=D.k||{},I=D.i||[],P=D.p||[],L=[],li=function(x,t){return '• '+x[0]+' '+x[1]+(x[2]?' ('+x[2]+')':'')+(t?' — '+t:'')};
   L.push('💡 *INFORME ELEC · Luz, clima e incidencias · Guayas*');L.push('🕒 Datos de las '+(D.h||'')+(VIVO?' (en vivo '+VIVO+')':''));L.push('');
   L.push('🚨 Incidencias abiertas: *'+(K.ia||0)+'*');L.push('🪖 Seguridad (militares / policía): *'+(K.se||0)+'*');
-  L.push('🚨 Contingencias: *'+(K.co||0)+'* · ⚡ Equipo sin luz (posible corte de energía): *'+(K.sl||0)+'* · 🌊 Inundadas: *'+(K.in||0)+'*');
+  L.push('🚨 Contingencias confirmadas: *'+(K.co||0)+'* · ⚠️ Posibles contingencias (alerta por lluvia): *'+(K.cp||0)+'* · ⚡ Equipo sin luz (posible corte de energía): *'+(K.sl||0)+'* · 🌊 Inundadas: *'+(K.in||0)+'*');
   L.push('🌧️ Riesgo de lluvia: *'+(K.ri||0)+'* · 🔒 Cerradas: *'+(K.ce||0)+'*');
   var A=I.filter(function(x){return x[7]==='abierta'}),S=A.filter(esSeg),O=A.filter(function(x){return !esSeg(x)});
   if(S.length){L.push('');L.push('🪖 *SEGURIDAD*');S.slice(0,25).forEach(function(x){L.push(li(x,x[5]+' desde '+x[6]+' (hace '+fmin(x[8])+')'+(x[9]?' · '+x[9]:'')))})}
